@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * 侧边栏导航组件 (Sidebar) - Client Component
@@ -15,21 +15,27 @@
  * Next.js 路由特性：
  * - Link 组件实现客户端导航，无需页面刷新
  * - usePathname 返回当前 URL 路径，用于判断活动状态
+ *
+ * 技术栈特性：
+ * - cn() 函数：智能合并 className，解决 Tailwind 类名冲突
+ * - lucide-react：现代化的图标库
  */
 
-import { usePathname } from 'next/navigation';
-import Link from 'next/link';
-import { CATEGORY_CONFIG, CATEGORY_LIST } from '@/lib/constants';
-import type { TodoStats } from '@/types/todo';
-import type { Category } from '@/types/todo';
+import { CATEGORY_CONFIG, CATEGORY_LIST } from "@/lib/constants";
+import { cn } from "@/lib/utils";
+import type { Category, TodoStats } from "@/types/todo";
+import { CheckSquare, LayoutDashboard } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 /**
  * 主导航项配置
+ * 使用 lucide-react 图标替代 emoji
  */
 const NAV_ITEMS = [
-  { href: '/dashboard', label: '仪表盘', icon: '📊' },
-  { href: '/todos', label: '所有待办', icon: '📝' },
-];
+  { href: "/dashboard", label: "仪表盘", Icon: LayoutDashboard },
+  { href: "/todos", label: "所有待办", Icon: CheckSquare },
+] as const;
 
 /**
  * Sidebar 组件属性
@@ -56,11 +62,11 @@ function isActiveRoute(pathname: string, href: string): boolean {
   if (pathname === href) return true;
 
   // 对于 /dashboard，只做精确匹配，避免与其他路由冲突
-  if (href === '/dashboard') return pathname === '/dashboard';
+  if (href === "/dashboard") return pathname === "/dashboard";
 
   // 对于其他路由，检查前缀匹配（子路由高亮父级）
   // 确保是路径边界匹配，避免 /todos 匹配 /todosomething
-  return pathname.startsWith(href + '/') || pathname === href;
+  return pathname.startsWith(href + "/") || pathname === href;
 }
 
 /**
@@ -93,17 +99,19 @@ export function Sidebar({ stats }: SidebarProps) {
       <nav className="space-y-1">
         {NAV_ITEMS.map((item) => {
           const isActive = isActiveRoute(pathname, item.href);
+          const Icon = item.Icon;
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-colors ${
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2 transition-colors",
                 isActive
-                  ? 'bg-blue-100 text-blue-700 font-medium'
-                  : 'text-gray-700 hover:bg-gray-100'
-              }`}
+                  ? "bg-blue-100 text-blue-700 font-medium"
+                  : "text-gray-700 hover:bg-gray-100"
+              )}
             >
-              <span>{item.icon}</span>
+              <Icon className="h-5 w-5" />
               <span>{item.label}</span>
             </Link>
           );
@@ -127,28 +135,33 @@ export function Sidebar({ stats }: SidebarProps) {
             <Link
               key={category}
               href={`/categories/${category}`}
-              className={`flex items-center justify-between rounded-lg px-3 py-2 transition-colors ${
+              className={cn(
+                "flex items-center justify-between rounded-lg px-3 py-2 transition-colors",
                 isActive
-                  ? 'bg-blue-100 text-blue-700 font-medium'
-                  : 'text-gray-700 hover:bg-gray-100'
-              }`}
+                  ? "bg-blue-100 text-blue-700 font-medium"
+                  : "text-gray-700 hover:bg-gray-100"
+              )}
             >
               <span className="flex items-center gap-2">
                 {/* 分类颜色指示点 */}
                 <span
-                  className={`inline-block h-2 w-2 rounded-full ${
-                    isActive ? 'bg-blue-500' : config.bgColor.replace('100', '500')
-                  }`}
+                  className={cn(
+                    "inline-block h-2 w-2 rounded-full",
+                    isActive
+                      ? "bg-blue-500"
+                      : config.bgColor.replace("100", "500")
+                  )}
                 />
                 {config.label}
               </span>
               {/* 待办数量徽章 */}
               <span
-                className={`rounded-full px-2 py-0.5 text-xs ${
+                className={cn(
+                  "rounded-full px-2 py-0.5 text-xs",
                   isActive
-                    ? 'bg-blue-200 text-blue-700'
-                    : 'bg-gray-100 text-gray-600'
-                }`}
+                    ? "bg-blue-200 text-blue-700"
+                    : "bg-gray-100 text-gray-600"
+                )}
               >
                 {count}
               </span>
@@ -166,7 +179,9 @@ export function Sidebar({ stats }: SidebarProps) {
           </div>
           <div className="flex justify-between">
             <span>已完成</span>
-            <span className="font-medium text-green-600">{stats.completed}</span>
+            <span className="font-medium text-green-600">
+              {stats.completed}
+            </span>
           </div>
           <div className="flex justify-between">
             <span>待完成</span>

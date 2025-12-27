@@ -1,5 +1,6 @@
-import type { Metadata } from 'next';
-import './globals.css';
+import type { Metadata } from "next";
+import { ToastProvider } from "./components/ToastProvider";
+import "./globals.css";
 
 /**
  * 页面元数据配置
@@ -13,10 +14,10 @@ import './globals.css';
  * - SEO 友好：支持 Open Graph、Twitter Cards 等
  */
 export const metadata: Metadata = {
-  title: 'TODO App - Next.js 15 学习项目',
+  title: "TODO App - Next.js 15 学习项目",
   description:
-    '基于 Next.js 15 的待办事项应用，展示 App Router、Server Components、Server Actions 和乐观更新等现代 React 开发模式。',
-  keywords: ['Next.js', 'React', 'Server Components', 'Server Actions', 'TODO'],
+    "基于 Next.js 15 的待办事项应用，展示 App Router、Server Components、Server Actions 和乐观更新等现代 React 开发模式。",
+  keywords: ["Next.js", "React", "Server Components", "Server Actions", "TODO"],
 };
 
 /**
@@ -51,11 +52,13 @@ export default function RootLayout({
   return (
     <html lang="zh-CN">
       <body className="min-h-screen bg-gray-50 antialiased">
-        {/* 
+        {/*
           children 是当前路由对应的页面组件
           例如访问 / 时，children 就是 app/page.tsx 的内容
         */}
         {children}
+        {/* Toast 通知容器 */}
+        <ToastProvider />
       </body>
     </html>
   );

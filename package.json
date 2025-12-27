@@ -1,6 +1,22 @@
 {
   "name": "nextjs-todo-app",
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "基于 Next.js 15 和 React 19 的完整学习项目，涵盖 App Router、Server Components、Server Actions、表单验证、中间件等核心特性",
+  "keywords": [
+    "nextjs",
+    "nextjs15",
+    "react",
+    "react19",
+    "typescript",
+    "tailwindcss",
+    "server-components",
+    "server-actions",
+    "zod",
+    "todo-app",
+    "learning-project"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -11,10 +27,16 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
+    "lucide-react": "^0.562.0",
     "next": "^15.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "uuid": "^11.0.3"
+    "sonner": "^2.0.7",
+    "tailwind-merge": "^3.4.0",
+    "uuid": "^11.0.3",
+    "zod": "^4.2.1"
   },
   "devDependencies": {
     "@testing-library/react": "^16.1.0",

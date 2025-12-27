@@ -4,20 +4,104 @@
 
 ## 📚 目录
 
+### 基础部分
+
 - [项目概述](#项目概述)
 - [技术栈](#技术栈)
 - [快速开始](#快速开始)
-- [核心知识点](#核心知识点)
-  - [1. App Router 路由系统](#1-app-router-路由系统)
-  - [2. Server Components vs Client Components](#2-server-components-vs-client-components)
-  - [3. Server Actions](#3-server-actions)
-  - [4. React 19 新特性](#4-react-19-新特性)
-  - [5. 数据获取与缓存](#5-数据获取与缓存)
-  - [6. 加载与错误处理](#6-加载与错误处理)
-  - [7. 布局系统](#7-布局系统)
-  - [8. 元数据 API](#8-元数据-api)
+
+### 核心知识点
+
+- [1. App Router 路由系统](#1-app-router-路由系统)
+  - [1.1 基础路由](#11-基础路由)
+  - [1.2 动态路由](#12-动态路由)
+  - [1.3 Route Groups](#13-route-groups路由组)
+- [2. Server Components vs Client Components](#2-server-components-vs-client-components)
+  - [2.1 Server Components](#21-server-components默认)
+  - [2.2 Client Components](#22-client-components)
+  - [2.3 组件选择原则](#23-组件选择原则)
+- [3. Server Actions](#3-server-actions)
+  - [3.1 定义 Server Action](#31-定义-server-action)
+  - [3.2 在表单中使用](#32-在表单中使用)
+- [4. React 19 新特性](#4-react-19-新特性)
+  - [4.1 useActionState](#41-useactionstate)
+  - [4.2 useFormStatus](#42-useformstatus)
+  - [4.3 useOptimistic](#43-useoptimistic乐观更新)
+- [5. 数据获取与缓存](#5-数据获取与缓存)
+  - [5.1 服务端数据获取](#51-服务端数据获取)
+  - [5.2 revalidatePath 缓存刷新](#52-revalidatepath-缓存刷新)
+- [6. 加载与错误处理](#6-加载与错误处理)
+  - [6.1 loading.tsx](#61-loadingtsx加载状态)
+  - [6.2 error.tsx](#62-errortsx错误边界)
+  - [6.3 not-found.tsx](#63-not-foundtsx404-页面)
+- [7. 布局系统](#7-布局系统)
+  - [7.1 根布局](#71-根布局必需)
+  - [7.2 嵌套布局](#72-嵌套布局)
+- [8. 元数据 API](#8-元数据-api)
+  - [8.1 静态元数据](#81-静态元数据)
+  - [8.2 动态元数据](#82-动态元数据)
+
+### 项目实战
+
 - [项目结构](#项目结构)
 - [代码示例详解](#代码示例详解)
+
+### 补充知识点 - 开发必备
+
+- [9. next/link 和 next/navigation (导航系统)](#9-nextlink-和-nextnavigation-导航系统)
+  - [9.1 Link 组件](#91-link-组件---声明式导航)
+  - [9.2 useRouter](#92-userouter---编程式导航-client-component)
+  - [9.3 usePathname](#93-usepathname---获取当前路径)
+  - [9.4 useSearchParams](#94-usesearchparams---获取-url-参数)
+  - [9.5 redirect](#95-redirect---服务端重定向)
+- [10. 路径别名配置 (@/)](#10-路径别名配置-)
+  - [10.1 配置 tsconfig.json](#101-配置-tsconfigjson)
+  - [10.2 使用示例](#102-使用示例)
+- [11. TypeScript 最佳实践](#11-typescript-最佳实践)
+  - [11.1 类型定义组织](#111-类型定义组织)
+  - [11.2 类型工具函数](#112-类型工具函数)
+- [12. 环境变量管理](#12-环境变量管理)
+  - [12.1 环境文件优先级](#121-环境文件优先级)
+  - [12.2 环境变量规则](#122-环境变量规则)
+  - [12.3 统一管理环境变量](#123-统一管理环境变量)
+- [13. Suspense 和 Streaming](#13-suspense-和-streaming)
+  - [13.1 loading.tsx 的局限](#131-loadingtsx-的局限)
+  - [13.2 Suspense 的优势](#132-suspense-的优势)
+  - [13.3 嵌套 Suspense](#133-嵌套-suspense)
+- [14. generateStaticParams (静态生成)](#14-generatestaticparams-静态生成)
+  - [14.1 预生成动态路由](#141-预生成动态路由)
+  - [14.2 多层动态路由](#142-多层动态路由)
+  - [14.3 动态参数配置](#143-动态参数配置)
+- [15. 表单验证 (Zod)](#15-表单验证-zod)
+  - [15.1 安装 Zod](#151-安装-zod)
+  - [15.2 定义验证 Schema](#152-定义验证-schema)
+  - [15.3 在 Server Action 中验证](#153-在-server-action-中验证)
+  - [15.4 客户端显示错误](#154-客户端显示错误)
+- [16. Middleware (中间件)](#16-middleware-中间件)
+  - [16.1 创建中间件](#161-创建中间件)
+  - [16.2 常见使用场景](#162-常见使用场景)
+- [17. 常用工具库集成](#17-常用工具库集成)
+  - [17.1 clsx + tailwind-merge](#171-clsx--tailwind-merge-classname-管理)
+  - [17.2 Zod (表单验证)](#172-zod-表单验证)
+  - [17.3 Sonner (Toast 通知)](#173-sonner-toast-通知)
+  - [17.4 Lucide React (图标库)](#174-lucide-react-图标库)
+  - [17.5 Date-fns (日期处理)](#175-date-fns-日期处理)
+- [18. 项目技术栈总结](#18-项目技术栈总结)
+- [19. 开发工作流最佳实践](#19-开发工作流最佳实践)
+  - [19.1 文件组织规范](#191-文件组织规范)
+  - [19.2 命名约定](#192-命名约定)
+  - [19.3 导入顺序规范](#193-导入顺序规范)
+  - [19.4 组件设计原则](#194-组件设计原则)
+  - [19.5 性能优化 Checklist](#195-性能优化-checklist)
+  - [19.6 调试技巧](#196-调试技巧)
+  - [19.7 常见错误和解决方案](#197-常见错误和解决方案)
+- [20. 学习路径建议](#20-学习路径建议)
+
+### 总结与资源
+
+- [总结](#总结)
+- [学习建议](#学习建议)
+- [参考资源](#参考资源)
 
 ---
 
@@ -100,11 +184,11 @@ export default async function TodoDetailPage({
 }) {
   const { id } = await params;  // 需要 await 获取
   const todo = await getTodoById(id);
-  
+
   if (!todo) {
     notFound();  // 触发 not-found.tsx
   }
-  
+
   return <div>{todo.title}</div>;
 }
 ```
@@ -170,7 +254,7 @@ import { getTodos } from '@/lib/todo-store';
 export default async function TodosPage() {
   // 直接在服务端获取数据
   const todos = await getTodos();
-  
+
   return (
     <div>
       <h1>待办事项 ({todos.length})</h1>
@@ -197,7 +281,7 @@ import { useState } from 'react';
 export function TodoItem({ todo, onToggle, onDelete }) {
   // 可以使用 Hooks
   const [isHovered, setIsHovered] = useState(false);
-  
+
   return (
     <li
       onMouseEnter={() => setIsHovered(true)}  // 可以添加事件
@@ -246,7 +330,7 @@ export async function addTodo(
   formData: FormData        // 表单数据
 ): Promise<ActionResult> {
   const title = formData.get('title') as string;
-  
+
   // 验证
   if (!title?.trim()) {
     return {
@@ -255,14 +339,14 @@ export async function addTodo(
       errors: { title: ['请输入标题'] },
     };
   }
-  
+
   try {
     // 直接调用数据层（服务端执行）
     const newTodo = await createTodo({ title });
-    
+
     // 刷新缓存，触发页面重新渲染
     revalidatePath('/todos');
-    
+
     return { success: true, message: '添加成功' };
   } catch (error) {
     return { success: false, message: '添加失败' };
@@ -286,7 +370,7 @@ export function TodoForm() {
     success: false,
     message: '',
   });
-  
+
   return (
     <form action={formAction}>
       <input
@@ -335,7 +419,7 @@ import { useFormStatus } from 'react-dom';
 export function SubmitButton() {
   // 自动追踪最近父级 <form> 的提交状态
   const { pending } = useFormStatus();
-  
+
   return (
     <button type="submit" disabled={pending}>
       {pending ? '处理中...' : '提交'}
@@ -375,9 +459,9 @@ export function TodoList({ initialTodos }) {
       }
     }
   );
-  
+
   const [, startTransition] = useTransition();
-  
+
   const handleToggle = (id: string) => {
     startTransition(async () => {
       // 1. 立即更新 UI（乐观）
@@ -387,7 +471,7 @@ export function TodoList({ initialTodos }) {
       // 3. 成功则保持，失败则自动回滚
     });
   };
-  
+
   return (
     <ul>
       {optimisticTodos.map(todo => (
@@ -419,7 +503,7 @@ export function TodoList({ initialTodos }) {
 // 无需 useEffect，无需 loading state
 export default async function DashboardPage() {
   const stats = await getStats();  // 服务端执行
-  
+
   return <StatsCard stats={stats} />;
 }
 ```
@@ -435,7 +519,7 @@ import { revalidatePath } from 'next/cache';
 
 export async function deleteTodo(id: string) {
   await removeTodo(id);
-  
+
   // 刷新相关页面的缓存
   revalidatePath('/todos');
   revalidatePath('/dashboard');
@@ -589,7 +673,7 @@ export async function generateMetadata({
 }) {
   const { id } = await params;
   const todo = await getTodoById(id);
-  
+
   return {
     title: todo ? `编辑: ${todo.title}` : '待办事项不存在',
     description: todo?.description,
@@ -662,32 +746,32 @@ nextjs-todo-app/
 
 ```
 1. 添加待办
-   TodoForm (Client) 
-   → useActionState 
-   → addTodo (Server Action) 
-   → createTodo (数据层) 
-   → revalidatePath 
+   TodoForm (Client)
+   → useActionState
+   → addTodo (Server Action)
+   → createTodo (数据层)
+   → revalidatePath
    → 页面刷新
 
 2. 切换状态（乐观更新）
-   TodoItem.onClick 
-   → TodoList.handleToggle 
-   → addOptimistic (立即更新 UI) 
-   → toggleTodo (Server Action) 
+   TodoItem.onClick
+   → TodoList.handleToggle
+   → addOptimistic (立即更新 UI)
+   → toggleTodo (Server Action)
    → 成功保持 / 失败回滚
 
 3. 删除待办
-   TodoItem.onDelete 
-   → addOptimistic (立即移除) 
-   → deleteTodo (Server Action) 
-   → removeTodo (数据层) 
+   TodoItem.onDelete
+   → addOptimistic (立即移除)
+   → deleteTodo (Server Action)
+   → removeTodo (数据层)
    → revalidatePath
 
 4. 编辑待办
-   TodoEditForm (Client) 
-   → useActionState 
-   → updateTodo (Server Action) 
-   → updateTodoInStore (数据层) 
+   TodoEditForm (Client)
+   → useActionState
+   → updateTodo (Server Action)
+   → updateTodoInStore (数据层)
    → redirect('/todos')
 ```
 
@@ -743,5 +827,1219 @@ nextjs-todo-app/
 
 ---
 
+## 补充知识点 - 开发必备
+
+### 9. next/link 和 next/navigation (导航系统)
+
+#### 9.1 Link 组件 - 声明式导航
+
+`Link` 组件是 Next.js 的核心导航组件,提供客户端路由和自动预加载功能。
+
+```tsx
+import Link from 'next/link';
+
+// ✅ 基础用法
+<Link href="/todos">待办列表</Link>
+
+// ✅ 动态路由
+<Link href={`/todos/${todo.id}`}>查看详情</Link>
+
+// ✅ 带查询参数
+<Link href={{ pathname: '/todos', query: { filter: 'completed' } }}>
+  已完成
+</Link>
+
+// ✅ 禁用预加载(默认预加载视口内的链接)
+<Link href="/todos" prefetch={false}>不预加载</Link>
+
+// ✅ 替换历史记录(不可返回)
+<Link href="/todos" replace>替换当前页</Link>
+
+// ✅ 滚动到顶部(默认 true)
+<Link href="/todos" scroll={false}>保持滚动位置</Link>
+```
+
+**Link vs \<a\>：**
+| 特性 | Link | \<a\> |
+|------|------|-------|
+| 客户端导航 | ✅ | ❌ (刷新页面) |
+| 预加载 | ✅ | ❌ |
+| SEO友好 | ✅ | ✅ |
+| 使用场景 | 应用内导航 | 外部链接 |
+
+#### 9.2 useRouter - 编程式导航 (Client Component)
+
+```tsx
+'use client';
+
+import { useRouter } from 'next/navigation';
+
+export function MyComponent() {
+  const router = useRouter();
+
+  // ✅ 导航到新页面
+  router.push('/todos/new');
+
+  // ✅ 替换当前页面(不可返回)
+  router.replace('/todos');
+
+  // ✅ 后退
+  router.back();
+
+  // ✅ 前进
+  router.forward();
+
+  // ✅ 刷新当前页面(重新获取服务端数据)
+  router.refresh();
+
+  // ✅ 预加载路由
+  router.prefetch('/todos');
+
+  return (
+    <button onClick={() => router.push('/todos')}>
+      前往待办列表
+    </button>
+  );
+}
+```
+
+#### 9.3 usePathname - 获取当前路径
+
+```tsx
+'use client';
+
+import { usePathname } from 'next/navigation';
+
+export function Navigation() {
+  const pathname = usePathname(); // "/todos" | "/dashboard" | ...
+
+  return (
+    <nav>
+      <Link
+        href="/todos"
+        className={pathname === '/todos' ? 'active' : ''}
+      >
+        待办事项
+      </Link>
+    </nav>
+  );
+}
+```
+
+#### 9.4 useSearchParams - 获取 URL 参数
+
+```tsx
+'use client';
+
+import { useSearchParams } from 'next/navigation';
+
+export function TodoFilter() {
+  const searchParams = useSearchParams();
+
+  // 获取参数: ?filter=completed&sort=date
+  const filter = searchParams.get('filter');    // "completed"
+  const sort = searchParams.get('sort');        // "date"
+  const page = searchParams.get('page') || '1'; // "1" (默认值)
+
+  // 检查参数是否存在
+  const hasFilter = searchParams.has('filter'); // true
+
+  // 获取所有参数
+  const allParams = Object.fromEntries(searchParams.entries());
+  // { filter: 'completed', sort: 'date' }
+
+  return <div>当前筛选: {filter}</div>;
+}
+```
+
+**更新 URL 参数：**
+```tsx
+'use client';
+
+import { useSearchParams, usePathname, useRouter } from 'next/navigation';
+
+export function Search() {
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const handleSearch = (term: string) => {
+    const params = new URLSearchParams(searchParams);
+
+    if (term) {
+      params.set('query', term);
+    } else {
+      params.delete('query');
+    }
+
+    // 更新 URL: /todos?query=xxx
+    router.push(`${pathname}?${params.toString()}`);
+  };
+
+  return (
+    <input
+      type="search"
+      onChange={(e) => handleSearch(e.target.value)}
+    />
+  );
+}
+```
+
+#### 9.5 redirect - 服务端重定向
+
+在 Server Component 或 Server Action 中使用:
+
+```tsx
+import { redirect } from 'next/navigation';
+
+// ✅ Server Component 中使用
+export default async function TodoPage({ params }) {
+  const { id } = await params;
+  const todo = await getTodoById(id);
+
+  if (!todo) {
+    redirect('/todos'); // 服务端重定向,不会渲染当前组件
+  }
+
+  return <div>{todo.title}</div>;
+}
+
+// ✅ Server Action 中使用
+'use server';
+export async function createTodo(formData: FormData) {
+  const newTodo = await saveTodo(formData);
+  redirect(`/todos/${newTodo.id}`); // 创建成功后跳转
+}
+```
+
+**redirect vs router.push：**
+| 特性 | redirect() | router.push() |
+|------|------------|---------------|
+| 运行环境 | 服务端 | 客户端 |
+| 使用场景 | Server Component / Server Action | Client Component |
+| 中断渲染 | ✅ (不渲染后续内容) | ❌ |
+| SEO | 301/302 重定向 | 客户端导航 |
+
+---
+
+### 10. 路径别名配置 (@/)
+
+#### 10.1 配置 tsconfig.json
+
+```json
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./*"],                      // @ 指向项目根目录
+      "@/components/*": ["./app/components/*"],
+      "@/lib/*": ["./lib/*"],
+      "@/types/*": ["./types/*"],
+      "@/styles/*": ["./app/styles/*"]
+    }
+  }
+}
+```
+
+#### 10.2 使用示例
+
+```tsx
+// ❌ 不推荐:相对路径地狱
+import { getTodos } from '../../../lib/todo-store';
+import { TodoItem } from '../../components/TodoItem';
+import type { Todo } from '../../../types/todo';
+
+// ✅ 推荐:路径别名
+import { getTodos } from '@/lib/todo-store';
+import { TodoItem } from '@/components/TodoItem';
+import type { Todo } from '@/types/todo';
+```
+
+**优势：**
+- 📁 路径清晰,易于理解
+- 🔧 重构方便,移动文件无需修改导入
+- 🎯 IDE 自动补全支持
+- 🚀 减少相对路径计算错误
+
+---
+
+### 11. TypeScript 最佳实践
+
+#### 11.1 类型定义组织
+
+**📁 types/todo.ts**:
+```tsx
+// ✅ 基础类型
+export type Priority = 'high' | 'medium' | 'low';
+export type Category = 'work' | 'personal' | 'study' | 'other';
+
+// ✅ 实体类型
+export interface Todo {
+  id: string;
+  title: string;
+  description?: string;
+  completed: boolean;
+  priority: Priority;
+  category: Category;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// ✅ 组件属性类型
+export interface TodoItemProps {
+  todo: Todo;
+  onToggle: (id: string) => void;
+  onDelete: (id: string) => void;
+}
+
+// ✅ Server Action 返回类型
+export interface ActionResult {
+  success: boolean;
+  message: string;
+  errors?: Record<string, string[]>;
+  data?: unknown;
+}
+```
+
+#### 11.2 类型工具函数
+
+```tsx
+// ✅ 从现有类型派生
+export type CreateTodoInput = Omit<Todo, 'id' | 'createdAt' | 'updatedAt'>;
+export type UpdateTodoInput = Partial<CreateTodoInput>;
+
+// ✅ 提取属性类型
+export type TodoId = Todo['id'];
+export type TodoTitle = Todo['title'];
+
+// ✅ 条件类型
+export type CompletedTodo = Todo & { completed: true };
+export type PendingTodo = Todo & { completed: false };
+
+// ✅ 联合类型
+export type TodoStatus = 'pending' | 'completed' | 'deleted';
+```
+
+---
+
+### 12. 环境变量管理
+
+#### 12.1 环境文件优先级
+
+```bash
+.env.local          # 本地开发(不提交,优先级最高)
+.env.development    # 开发环境
+.env.production     # 生产环境
+.env                # 默认配置(提交到 Git)
+```
+
+#### 12.2 环境变量规则
+
+**`.env.local` 示例:**
+```bash
+# ⚠️ 仅服务端可访问(安全敏感信息)
+DATABASE_URL="postgresql://user:password@localhost:5432/mydb"
+API_SECRET_KEY="your-secret-key"
+
+# ✅ 客户端和服务端都可访问(需要 NEXT_PUBLIC_ 前缀)
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+NEXT_PUBLIC_API_ENDPOINT="https://api.example.com"
+```
+
+#### 12.3 统一管理环境变量
+
+**📁 lib/env.ts:**
+```tsx
+export const ENV = {
+  APP: {
+    NAME: process.env.NEXT_PUBLIC_APP_NAME || 'TODO App',
+    URL: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+  },
+
+  // 环境判断
+  isDevelopment: process.env.NODE_ENV === 'development',
+  isProduction: process.env.NODE_ENV === 'production',
+
+  // 数据库(仅服务端)
+  DATABASE: {
+    URL: process.env.DATABASE_URL || '',
+  },
+} as const;
+```
+
+**使用方式:**
+```tsx
+// ✅ Server Component
+import { ENV } from '@/lib/env';
+
+export default function Page() {
+  const dbUrl = ENV.DATABASE.URL;  // ✅ 可访问
+  return <div>{ENV.APP.URL}</div>;
+}
+
+// ✅ Client Component
+'use client';
+import { ENV } from '@/lib/env';
+
+export function MyComponent() {
+  const dbUrl = ENV.DATABASE.URL;  // ❌ undefined(安全!)
+  return <div>{ENV.APP.URL}</div>; // ✅ 可访问
+}
+```
+
+---
+
+### 13. Suspense 和 Streaming
+
+#### 13.1 loading.tsx 的局限
+
+```tsx
+// app/todos/loading.tsx
+// ❌ 整个页面都会显示加载状态,即使只有部分内容在加载
+export default function Loading() {
+  return <div>加载中...</div>;
+}
+```
+
+#### 13.2 Suspense 的优势
+
+```tsx
+// app/todos/page.tsx
+import { Suspense } from 'react';
+
+export default function TodosPage() {
+  return (
+    <div>
+      <h1>待办事项</h1>
+
+      {/* ✅ 统计数据慢也不影响列表显示 */}
+      <Suspense fallback={<StatsSkeleton />}>
+        <TodoStats />
+      </Suspense>
+
+      {/* ✅ 列表快速显示,不等待统计数据 */}
+      <Suspense fallback={<TodoListSkeleton />}>
+        <TodoList />
+      </Suspense>
+    </div>
+  );
+}
+
+// 异步组件
+async function TodoStats() {
+  const stats = await getStats(); // 假设很慢(3秒)
+  return <StatsCard stats={stats} />;
+}
+
+async function TodoList() {
+  const todos = await getTodos(); // 很快(0.5秒)
+  return <TodoListView todos={todos} />;
+}
+```
+
+**渲染流程:**
+```
+1. 0s   - 发送 HTML: <h1> + 两个 Skeleton
+2. 0.5s - 流式发送: TodoList 真实内容
+3. 3s   - 流式发送: TodoStats 真实内容
+```
+
+#### 13.3 嵌套 Suspense
+
+```tsx
+<Suspense fallback={<PageSkeleton />}>
+  <MainContent>
+    <Suspense fallback={<SidebarSkeleton />}>
+      <Sidebar />
+    </Suspense>
+    <Suspense fallback={<ContentSkeleton />}>
+      <Content />
+    </Suspense>
+  </MainContent>
+</Suspense>
+```
+
+---
+
+### 14. generateStaticParams (静态生成)
+
+#### 14.1 预生成动态路由
+
+```tsx
+// app/todos/[id]/page.tsx
+
+// ✅ 1. 告诉 Next.js 需要预生成哪些动态路由
+export async function generateStaticParams() {
+  const todos = await getAllTodos();
+
+  return todos.map((todo) => ({
+    id: todo.id,  // 必须与文件夹名 [id] 对应
+  }));
+  // 构建时生成: /todos/1, /todos/2, /todos/3, ...
+}
+
+// ✅ 2. 页面组件
+export default async function TodoDetailPage({ params }) {
+  const { id } = await params;
+  const todo = await getTodoById(id);
+  return <div>{todo.title}</div>;
+}
+
+// ✅ 3. 元数据也会预生成
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  const todo = await getTodoById(id);
+  return { title: todo.title };
+}
+```
+
+#### 14.2 多层动态路由
+
+```tsx
+// app/categories/[category]/todos/[id]/page.tsx
+
+export async function generateStaticParams() {
+  const categories = ['work', 'personal', 'study'];
+  const allParams = [];
+
+  for (const category of categories) {
+    const todos = await getTodosByCategory(category);
+    todos.forEach(todo => {
+      allParams.push({
+        category,
+        id: todo.id,
+      });
+    });
+  }
+
+  return allParams;
+  // 生成: /categories/work/todos/1, /categories/personal/todos/2, ...
+}
+```
+
+#### 14.3 动态参数配置
+
+```tsx
+// 控制未预生成的路由行为
+export const dynamicParams = true; // 默认,允许访问未预生成的路由
+// export const dynamicParams = false; // 访问未预生成的路由返回 404
+```
+
+---
+
+### 15. 表单验证 (Zod)
+
+#### 15.1 安装 Zod
+
+```bash
+pnpm add zod
+```
+
+#### 15.2 定义验证 Schema
+
+**📁 lib/validations/todo.ts:**
+```tsx
+import { z } from 'zod';
+
+export const createTodoSchema = z.object({
+  title: z
+    .string()
+    .min(1, '标题不能为空')
+    .max(100, '标题不能超过100字符')
+    .trim(),
+
+  description: z
+    .string()
+    .max(500, '描述不能超过500字符')
+    .optional()
+    .or(z.literal('')),
+
+  priority: z.enum(['high', 'medium', 'low']).default('medium'),
+  category: z.enum(['work', 'personal', 'study', 'other']).default('other'),
+});
+
+// ✅ 类型推导
+export type CreateTodoInput = z.infer<typeof createTodoSchema>;
+```
+
+#### 15.3 在 Server Action 中验证
+
+```tsx
+'use server';
+
+import { createTodoSchema } from '@/lib/validations/todo';
+import { revalidatePath } from 'next/cache';
+
+export async function addTodo(prevState, formData) {
+  // 1. 解析表单数据
+  const rawData = {
+    title: formData.get('title'),
+    description: formData.get('description'),
+    priority: formData.get('priority'),
+    category: formData.get('category'),
+  };
+
+  // 2. Zod 验证
+  const result = createTodoSchema.safeParse(rawData);
+
+  if (!result.success) {
+    return {
+      success: false,
+      errors: result.error.flatten().fieldErrors,
+      // errors: {
+      //   title: ['标题不能为空'],
+      //   description: ['描述太长']
+      // }
+    };
+  }
+
+  // 3. 类型安全的数据
+  const validData = result.data; // CreateTodoInput 类型
+  await createTodo(validData);
+
+  revalidatePath('/todos');
+  return { success: true };
+}
+```
+
+#### 15.4 客户端显示错误
+
+```tsx
+'use client';
+
+import { useActionState } from 'react';
+
+export function TodoForm() {
+  const [state, formAction, isPending] = useActionState(addTodo, {
+    success: false,
+    errors: {},
+  });
+
+  return (
+    <form action={formAction}>
+      <input name="title" />
+      {state.errors?.title?.map((error, i) => (
+        <p key={i} className="text-red-500 text-sm">{error}</p>
+      ))}
+
+      <button disabled={isPending}>提交</button>
+    </form>
+  );
+}
+```
+
+---
+
+### 16. Middleware (中间件)
+
+#### 16.1 创建中间件
+
+**📁 middleware.ts (项目根目录):**
+```tsx
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+export function middleware(request: NextRequest) {
+  // 1. 请求日志
+  console.log(`${request.method} ${request.url}`);
+
+  // 2. 添加自定义响应头
+  const response = NextResponse.next();
+  response.headers.set('X-App-Version', '1.0.0');
+
+  // 3. 身份验证示例
+  const token = request.cookies.get('auth-token');
+  if (!token && request.nextUrl.pathname.startsWith('/dashboard')) {
+    return NextResponse.redirect(new URL('/login', request.url));
+  }
+
+  return response;
+}
+
+// 配置哪些路由执行中间件
+export const config = {
+  matcher: [
+    '/dashboard/:path*',
+    '/api/:path*',
+    '/((?!_next|favicon.ico).*)',
+  ],
+};
+```
+
+#### 16.2 常见使用场景
+
+```tsx
+// ✅ 重定向
+if (condition) {
+  return NextResponse.redirect(new URL('/login', request.url));
+}
+
+// ✅ 重写(对用户透明)
+if (request.nextUrl.pathname === '/old') {
+  return NextResponse.rewrite(new URL('/new', request.url));
+}
+
+// ✅ 设置 Cookie
+response.cookies.set('name', 'value', {
+  httpOnly: true,
+  secure: true,
+  maxAge: 60 * 60 * 24 * 7, // 7天
+});
+
+// ✅ 读取请求信息
+const userAgent = request.headers.get('user-agent');
+const country = request.geo?.country; // Vercel 部署时可用
+```
+
+---
+
+### 17. 常用工具库集成
+
+本项目集成了以下开发必备的工具库，提升开发效率和代码质量。
+
+#### 17.1 clsx + tailwind-merge (className 管理)
+
+**安装:**
+```bash
+pnpm add clsx tailwind-merge
+```
+
+**📁 lib/utils.ts:**
+```tsx
+import { type ClassValue, clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+/**
+ * cn - className 合并工具函数
+ *
+ * 结合 clsx 和 tailwind-merge 的优势：
+ * - clsx: 条件性地拼接 class 名称
+ * - tailwind-merge: 智能合并冲突的 Tailwind 类名
+ */
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+```
+
+**使用示例:**
+```tsx
+import { cn } from '@/lib/utils';
+
+// ✅ 基础用法
+cn('px-4 py-2', 'bg-blue-500')
+// → 'px-4 py-2 bg-blue-500'
+
+// ✅ 条件类名
+cn('px-4', isActive && 'bg-blue-500', !isActive && 'bg-gray-200')
+// → 'px-4 bg-blue-500' (当 isActive 为 true)
+
+// ✅ 自动解决冲突(tailwind-merge 的核心功能)
+cn('px-4 py-2', 'px-6')
+// → 'py-2 px-6' (后面的 px-6 覆盖前面的 px-4)
+
+// ✅ 对象语法
+cn({ 'bg-blue-500': isActive, 'bg-gray-200': !isActive })
+
+// ✅ 数组语法
+cn(['px-4', 'py-2'], isActive && 'bg-blue-500')
+
+// ✅ 实际应用
+<Link
+  href="/todos"
+  className={cn(
+    'flex items-center gap-3 rounded-lg px-3 py-2 transition-colors',
+    isActive
+      ? 'bg-blue-100 text-blue-700 font-medium'
+      : 'text-gray-700 hover:bg-gray-100'
+  )}
+>
+  待办事项
+</Link>
+```
+
+**为什么需要 tailwind-merge？**
+```tsx
+// ❌ 没有 tailwind-merge
+clsx('px-4', 'px-6')
+// → 'px-4 px-6' (两个类名都存在，px-4 不会生效)
+
+// ✅ 使用 tailwind-merge
+twMerge(clsx('px-4', 'px-6'))
+// → 'px-6' (智能合并，保留后者)
+```
+
+---
+
+#### 17.2 Zod (表单验证)
+
+详见 [15. 表单验证 (Zod)](#15-表单验证-zod)
+
+---
+
+#### 17.3 Sonner (Toast 通知)
+
+**安装:**
+```bash
+pnpm add sonner
+```
+
+**📁 app/components/ToastProvider.tsx:**
+```tsx
+'use client';
+
+import { Toaster } from 'sonner';
+
+export function ToastProvider() {
+  return (
+    <Toaster
+      position="top-right"
+      richColors
+      expand={false}
+      duration={3000}
+      closeButton
+    />
+  );
+}
+```
+
+**在根布局中引入:**
+```tsx
+// app/layout.tsx
+import { ToastProvider } from './components/ToastProvider';
+
+export default function RootLayout({ children }) {
+  return (
+    <html>
+      <body>
+        {children}
+        <ToastProvider />
+      </body>
+    </html>
+  );
+}
+```
+
+**使用示例:**
+```tsx
+'use client';
+
+import { toast } from 'sonner';
+
+export function MyComponent() {
+  const handleClick = () => {
+    // ✅ 成功通知
+    toast.success('待办事项已添加');
+
+    // ✅ 错误通知
+    toast.error('操作失败');
+
+    // ✅ 信息通知
+    toast.info('这是一条提示信息');
+
+    // ✅ 警告通知
+    toast.warning('请注意');
+
+    // ✅ 自定义内容
+    toast('自定义通知', {
+      description: '这是描述文本',
+      action: {
+        label: '撤销',
+        onClick: () => console.log('撤销操作'),
+      },
+    });
+
+    // ✅ Promise 通知(自动处理 loading/success/error)
+    toast.promise(
+      fetch('/api/data'),
+      {
+        loading: '加载中...',
+        success: '加载成功',
+        error: '加载失败',
+      }
+    );
+  };
+
+  return <button onClick={handleClick}>显示通知</button>;
+}
+```
+
+**在 Server Action 中配合使用:**
+```tsx
+// app/components/TodoForm.tsx
+'use client';
+
+import { useActionState } from 'react';
+import { toast } from 'sonner';
+import { addTodo } from '@/app/actions/todo';
+
+export function TodoForm() {
+  const [state, formAction, isPending] = useActionState(addTodo, {
+    success: false,
+    message: '',
+  });
+
+  // 监听状态变化,显示 Toast
+  useEffect(() => {
+    if (state.success) {
+      toast.success(state.message || '操作成功');
+    } else if (state.message) {
+      toast.error(state.message);
+    }
+  }, [state]);
+
+  return <form action={formAction}>...</form>;
+}
+```
+
+---
+
+#### 17.4 Lucide React (图标库)
+
+**安装:**
+```bash
+pnpm add lucide-react
+```
+
+**使用示例:**
+```tsx
+import {
+  CheckSquare,
+  LayoutDashboard,
+  Plus,
+  Trash2,
+  Edit,
+  X,
+} from 'lucide-react';
+
+export function MyComponent() {
+  return (
+    <div>
+      {/* ✅ 基础用法 */}
+      <CheckSquare className="h-5 w-5" />
+
+      {/* ✅ 自定义颜色和大小 */}
+      <Plus className="h-6 w-6 text-blue-500" />
+
+      {/* ✅ 作为按钮图标 */}
+      <button className="flex items-center gap-2">
+        <Trash2 className="h-4 w-4" />
+        删除
+      </button>
+
+      {/* ✅ 使用 strokeWidth 调整线条粗细 */}
+      <Edit className="h-5 w-5" strokeWidth={1.5} />
+    </div>
+  );
+}
+```
+
+**常用图标:**
+```tsx
+// 导航和布局
+import { Home, Menu, X, ChevronRight, ChevronDown } from 'lucide-react';
+
+// 操作按钮
+import { Plus, Edit, Trash2, Save, Check, X } from 'lucide-react';
+
+// 状态指示
+import { CheckCircle, XCircle, AlertCircle, Info } from 'lucide-react';
+
+// 待办事项相关
+import { CheckSquare, Square, Clock, Calendar } from 'lucide-react';
+```
+
+---
+
+#### 17.5 Date-fns (日期处理)
+
+**安装:**
+```bash
+pnpm add date-fns
+```
+
+**使用示例:**
+```tsx
+import { format, formatDistanceToNow, addDays, isPast } from 'date-fns';
+import { zhCN } from 'date-fns/locale';
+
+// ✅ 格式化日期
+format(new Date(), 'yyyy年MM月dd日');
+// → '2024年1月27日'
+
+format(new Date(), 'yyyy-MM-dd HH:mm:ss');
+// → '2024-01-27 14:30:00'
+
+// ✅ 相对时间(中文)
+formatDistanceToNow(new Date(Date.now() - 1000 * 60 * 5), {
+  addSuffix: true,
+  locale: zhCN,
+});
+// → '5分钟前'
+
+// ✅ 日期计算
+const tomorrow = addDays(new Date(), 1);
+const lastWeek = addDays(new Date(), -7);
+
+// ✅ 日期比较
+const deadline = new Date('2024-12-31');
+if (isPast(deadline)) {
+  console.log('已过期');
+}
+```
+
+**在组件中使用:**
+```tsx
+import { formatRelativeTime } from '@/lib/utils';
+
+export function TodoItem({ todo }) {
+  return (
+    <div>
+      <p>{todo.title}</p>
+      <span className="text-sm text-gray-500">
+        {formatRelativeTime(todo.createdAt)}
+      </span>
+    </div>
+  );
+}
+```
+
+---
+
+### 18. 项目技术栈总结
+
+| 技术 | 版本 | 用途 | 必备程度 |
+|------|------|------|----------|
+| **核心框架** ||||
+| Next.js | 15.1.0 | React 全栈框架 | ⭐⭐⭐⭐⭐ |
+| React | 19.0.0 | UI 库 | ⭐⭐⭐⭐⭐ |
+| TypeScript | 5.7.2 | 类型安全 | ⭐⭐⭐⭐⭐ |
+| **样式** ||||
+| Tailwind CSS | 3.4.17 | 样式框架 | ⭐⭐⭐⭐⭐ |
+| clsx | 2.1.1 | className 拼接 | ⭐⭐⭐⭐ |
+| tailwind-merge | 3.4.0 | Tailwind 类名合并 | ⭐⭐⭐⭐ |
+| **表单和验证** ||||
+| Zod | 4.2.1 | 表单验证 | ⭐⭐⭐⭐⭐ |
+| **UI 组件** ||||
+| Lucide React | 0.562.0 | 图标库 | ⭐⭐⭐⭐ |
+| Sonner | 2.0.7 | Toast 通知 | ⭐⭐⭐⭐ |
+| **工具库** ||||
+| date-fns | 4.1.0 | 日期处理 | ⭐⭐⭐ |
+| uuid | 11.0.3 | ID 生成 | ⭐⭐⭐ |
+| **测试** ||||
+| Vitest | 2.1.8 | 单元测试 | ⭐⭐⭐⭐ |
+
+---
+
+### 19. 开发工作流最佳实践
+
+#### 19.1 文件组织规范
+
+```
+项目推荐结构:
+├── app/                    # Next.js App Router
+│   ├── (dashboard)/        # Route Group(带布局)
+│   ├── actions/            # Server Actions
+│   ├── components/         # React 组件
+│   └── api/                # API Routes(可选)
+├── lib/                    # 工具库
+│   ├── utils.ts            # 通用工具函数
+│   ├── env.ts              # 环境变量管理
+│   ├── constants.ts        # 常量配置
+│   └── validations/        # Zod Schema
+├── types/                  # TypeScript 类型
+├── public/                 # 静态资源
+└── __tests__/              # 测试文件
+```
+
+#### 19.2 命名约定
+
+```tsx
+// ✅ 组件: PascalCase
+export function TodoList() {}
+export function TodoItem() {}
+
+// ✅ 工具函数: camelCase
+export function formatDate() {}
+export function cn() {}
+
+// ✅ 类型: PascalCase
+export type Todo = {};
+export interface TodoProps {}
+
+// ✅ 常量: UPPER_SNAKE_CASE
+export const MAX_TITLE_LENGTH = 100;
+export const DEFAULT_PRIORITY = 'medium';
+
+// ✅ 文件名
+todo-list.tsx          # 组件
+use-todos.ts           # 自定义 Hook
+todo-store.ts          # 数据层
+todo.ts                # 类型定义
+```
+
+#### 19.3 导入顺序规范
+
+```tsx
+// ✅ 推荐的导入顺序
+// 1. React 和 Next.js
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
+// 2. 第三方库
+import { z } from 'zod';
+import { toast } from 'sonner';
+import { CheckSquare } from 'lucide-react';
+
+// 3. 项目内部(按层级)
+import { cn } from '@/lib/utils';
+import { ENV } from '@/lib/env';
+import type { Todo } from '@/types/todo';
+import { TodoItem } from '@/components/TodoItem';
+
+// 4. 样式(如果有单独样式文件)
+import './styles.css';
+```
+
+#### 19.4 组件设计原则
+
+```tsx
+// ✅ 单一职责原则
+// ❌ Bad: 一个组件做太多事
+function TodoPage() {
+  // 获取数据 + 渲染列表 + 表单处理 + 筛选逻辑...
+}
+
+// ✅ Good: 职责分离
+function TodosPage() {
+  return (
+    <div>
+      <TodoForm />
+      <TodoFilters />
+      <TodoList />
+    </div>
+  );
+}
+
+// ✅ 组件拆分粒度
+// 太大: TodoPage(500行)
+// 太小: TodoTitleText, TodoDescriptionText
+// 合适: TodoItem, TodoList, TodoForm, TodoFilters
+```
+
+#### 19.5 性能优化 Checklist
+
+- [ ] **路由优化**
+  - [ ] 使用 `generateStaticParams` 预生成动态路由
+  - [ ] 合理使用 `loading.tsx` 和 `Suspense`
+  - [ ] 利用 `Link` 组件的自动预加载
+
+- [ ] **组件优化**
+  - [ ] 区分 Server Component 和 Client Component
+  - [ ] 最小化 'use client' 的使用范围
+  - [ ] 使用 `React.memo` 优化重渲染(谨慎使用)
+
+- [ ] **数据获取优化**
+  - [ ] 并行获取数据而非串行
+  - [ ] 使用 `revalidatePath` 精确刷新缓存
+  - [ ] 考虑使用 `revalidateTag` 进行更细粒度控制
+
+- [ ] **资源优化**
+  - [ ] 使用 `next/image` 优化图片
+  - [ ] 延迟加载非关键组件(`React.lazy`)
+  - [ ] 减少客户端 JavaScript 体积
+
+#### 19.6 调试技巧
+
+```tsx
+// ✅ 开发环境日志
+if (ENV.isDevelopment) {
+  console.log('数据:', data);
+}
+
+// ✅ 使用 React DevTools
+// 安装浏览器扩展: React Developer Tools
+
+// ✅ 查看组件类型
+// Server Component: 绿色标签
+// Client Component: 蓝色标签
+
+// ✅ 网络请求调试
+// Chrome DevTools → Network → 筛选 Fetch/XHR
+
+// ✅ Server Action 调试
+// 查看 Network → POST 请求 → Payload
+```
+
+#### 19.7 常见错误和解决方案
+
+| 错误 | 原因 | 解决方案 |
+|------|------|----------|
+| `Hooks can only be called inside the body of a function component` | 在 Server Component 中使用了 Hooks | 添加 `'use client'` 指令 |
+| `Cannot read properties of undefined` | 异步数据未处理 | 添加可选链 `?.` 或条件渲染 |
+| `params is a Promise` | Next.js 15 新特性 | 使用 `await params` |
+| `Hydration failed` | 服务端和客户端渲染不一致 | 检查动态内容、时间戳等 |
+| `Module not found` | 路径错误 | 检查路径别名配置和大小写 |
+
+---
+
+### 20. 学习路径建议
+
+#### 阶段一: 基础
+1. ✅ 理解 App Router 文件约定
+2. ✅ 掌握 Server/Client Component 区别
+3. ✅ 学会使用 Link 和 useRouter
+4. ✅ 了解 layout.tsx 和 page.tsx
+
+#### 阶段二: 进阶
+5. ✅ 掌握 Server Actions
+6. ✅ 实践 useActionState 和表单处理
+7. ✅ 学会 loading.tsx 和 error.tsx
+8. ✅ 使用 TypeScript 和 Zod 验证
+
+#### 阶段三: 高级
+9. ✅ 乐观更新 (useOptimistic)
+10. ✅ Suspense 和 Streaming
+11. ✅ generateStaticParams 静态生成
+12. ✅ Middleware 中间件
+
+#### 阶段四: 实战
+13. ✅ 部署到 Vercel
+14. ✅ 性能优化和监控
+15. ✅ SEO 优化
+16. ✅ 集成数据库 (Prisma/Drizzle)
+
+---
+
+## 总结
+
+本项目涵盖了 Next.js 15 和 React 19 的核心特性,通过实际的 TODO 应用展示了现代 Web 开发的最佳实践。
+
+**核心收获:**
+- 🎯 掌握 App Router 的文件系统路由
+- ⚡ 理解 Server Components 的性能优势
+- 🔄 学会使用 Server Actions 简化数据变更
+- 🎨 实践 React 19 的新 Hooks (useActionState、useOptimistic)
+- 🛠️ 集成常用工具库提升开发效率
+- 📝 使用 TypeScript 和 Zod 确保类型安全
+
+**下一步学习建议:**
+1. 实践数据库集成 (Prisma + PostgreSQL/MySQL)
+2. 学习认证授权 (NextAuth.js / Auth.js)
+3. 探索实时功能 (WebSocket / Server-Sent Events)
+4. 深入性能优化和监控 (Vercel Analytics)
+
 Happy Coding! 🚀
+
+---
+
+## 参考资源
+
+- [Next.js 官方文档](https://nextjs.org/docs)
+- [React 19 文档](https://react.dev)
+- [Tailwind CSS 文档](https://tailwindcss.com/docs)
+- [Zod 文档](https://zod.dev)
+- [TypeScript 文档](https://www.typescriptlang.org/docs)
+
+---
+
 # my-next-learn
