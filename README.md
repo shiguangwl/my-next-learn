@@ -97,6 +97,27 @@
   - [19.7 常见错误和解决方案](#197-常见错误和解决方案)
 - [20. 学习路径建议](#20-学习路径建议)
 
+### 进阶实战 - 生产级应用
+
+- [21. 数据库集成 (Drizzle ORM + PostgreSQL)](#21-数据库集成-drizzle-orm--postgresql)
+  - [21.1 为什么选择 Drizzle ORM](#211-为什么选择-drizzle-orm)
+  - [21.2 安装和配置](#212-安装和配置)
+  - [21.3 定义 Schema](#213-定义-schema)
+  - [21.4 数据库迁移](#214-数据库迁移)
+  - [21.5 创建数据库客户端](#215-创建数据库客户端)
+- [22. 认证授权 (Auth.js v5)](#22-认证授权-authjs-v5--nextauthjs)
+  - [22.1 Auth.js v5 简介](#221-authjs-v5-简介)
+  - [22.2 安装和配置](#222-安装和配置)
+  - [22.3 配置 Auth.js](#223-配置-authjs)
+  - [22.4 创建 API 路由处理器](#224-创建-api-路由处理器)
+  - [22.5 创建登录页面](#225-创建登录页面)
+  - [22.6 认证 Server Action](#226-认证-server-action)
+  - [22.7 保护路由和页面](#227-保护路由和页面)
+  - [22.8 在 Client Component 中使用 Session](#228-在-client-component-中使用-session)
+  - [22.9 完整的 CRUD 示例（含认证）](#229-完整的-crud-示例含认证)
+  - [22.10 注册新用户](#2210-注册新用户)
+  - [22.11 快速上手清单](#2211-快速上手清单)
+
 ### 总结与资源
 
 - [总结](#总结)
@@ -124,6 +145,10 @@
 | React | 19.0.0 | UI 库 |
 | TypeScript | 5.7.2 | 类型安全 |
 | Tailwind CSS | 3.4.17 | 样式框架 |
+| Drizzle ORM | latest | TypeScript ORM（可选） |
+| PostgreSQL | latest | 关系型数据库（可选） |
+| Auth.js | v5 beta | 认证授权（可选） |
+| Zod | latest | 表单验证 |
 | Vitest | 2.1.8 | 单元测试 |
 
 ## 快速开始
@@ -2006,13 +2031,899 @@ if (ENV.isDevelopment) {
 13. ✅ 部署到 Vercel
 14. ✅ 性能优化和监控
 15. ✅ SEO 优化
-16. ✅ 集成数据库 (Prisma/Drizzle)
+16. ✅ 集成数据库 (Drizzle ORM)
+17. ✅ 认证授权 (Auth.js)
+
+---
+
+## 进阶实战 - 生产级应用
+
+### 21. 数据库集成 (Drizzle ORM + PostgreSQL)
+
+从 JSON 文件迁移到真实数据库，构建生产级应用的数据层。
+
+#### 21.1 为什么选择 Drizzle ORM
+
+**Drizzle vs Prisma:**
+
+| 特性 | Drizzle ORM | Prisma |
+|------|-------------|---------|
+| **类型安全** | ✅ 完全类型安全 | ✅ 完全类型安全 |
+| **性能** | ⚡ 极快（无代理层） | 较慢（有代理层） |
+| **包体积** | 📦 ~7KB | ~50KB+ |
+| **SQL 控制** | ✅ 完全控制 SQL | 抽象较高 |
+| **学习曲线** | 陡峭（需了解 SQL） | 平缓 |
+| **边缘运行时** | ✅ 完美支持 | 有限支持 |
+| **生态成熟度** | 新兴 | 成熟 |
+
+**推荐场景:**
+- ✅ 需要极致性能和小包体积
+- ✅ 部署到边缘运行时（Vercel Edge、Cloudflare Workers）
+- ✅ 团队熟悉 SQL
+- ✅ 需要编写复杂查询
+
+#### 21.2 安装和配置
+
+**安装依赖:**
+```bash
+# Drizzle ORM 核心
+pnpm add drizzle-orm
+
+# PostgreSQL 驱动（选择其一）
+pnpm add postgres              # Vercel Postgres（推荐）
+# pnpm add @neondatabase/serverless  # Neon
+# pnpm add pg                    # node-postgres
+
+# 开发工具
+pnpm add -D drizzle-kit
+```
+
+**环境变量配置:**
+
+📁 **.env.local:**
+```bash
+# PostgreSQL 连接字符串
+DATABASE_URL="postgresql://user:password@localhost:5432/nextjs_todo"
+
+# 或使用 Vercel Postgres
+POSTGRES_URL="postgres://default:xxx@xxx.postgres.vercel-storage.com:5432/verceldb"
+POSTGRES_PRISMA_URL="postgres://default:xxx@xxx.postgres.vercel-storage.com:5432/verceldb?pgbouncer=true&connect_timeout=15"
+POSTGRES_URL_NON_POOLING="postgres://default:xxx@xxx.postgres.vercel-storage.com:5432/verceldb"
+```
+
+**Drizzle 配置文件:**
+
+📁 **drizzle.config.ts:**
+```typescript
+import { defineConfig } from 'drizzle-kit';
+
+export default defineConfig({
+  schema: './db/schema.ts',      // Schema 定义文件
+  out: './db/migrations',        // 迁移文件输出目录
+  dialect: 'postgresql',         // 数据库类型
+  dbCredentials: {
+    url: process.env.DATABASE_URL!,
+  },
+  verbose: true,                 // 显示详细日志
+  strict: true,                  // 严格模式
+});
+```
+
+#### 21.3 定义 Schema
+
+**创建数据库 Schema:**
+
+📁 **db/schema.ts:**
+```typescript
+import { pgTable, serial, text, boolean, timestamp, pgEnum } from 'drizzle-orm/pg-core';
+import { relations } from 'drizzle-orm';
+
+// ✅ 枚举类型定义
+export const priorityEnum = pgEnum('priority', ['low', 'medium', 'high']);
+export const categoryEnum = pgEnum('category', ['work', 'personal', 'study', 'other']);
+
+// ✅ users 表
+export const users = pgTable('users', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  email: text('email').notNull().unique(),
+  password: text('password'),              // 可选（OAuth 用户无密码）
+  image: text('image'),
+  emailVerified: timestamp('email_verified'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+// ✅ todos 表
+export const todos = pgTable('todos', {
+  id: serial('id').primaryKey(),
+  title: text('title').notNull(),
+  description: text('description'),
+  completed: boolean('completed').default(false).notNull(),
+  priority: priorityEnum('priority').default('medium').notNull(),
+  category: categoryEnum('category').default('other').notNull(),
+  userId: serial('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),  // 外键关联
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+// ✅ 定义关系（用于查询）
+export const usersRelations = relations(users, ({ many }) => ({
+  todos: many(todos),
+}));
+
+export const todosRelations = relations(todos, ({ one }) => ({
+  user: one(users, {
+    fields: [todos.userId],
+    references: [users.id],
+  }),
+}));
+
+// ✅ TypeScript 类型推导
+export type User = typeof users.$inferSelect;
+export type NewUser = typeof users.$inferInsert;
+export type Todo = typeof todos.$inferSelect;
+export type NewTodo = typeof todos.$inferInsert;
+```
+
+#### 21.4 数据库迁移
+
+**生成迁移文件:**
+```bash
+# 基于 schema.ts 生成迁移 SQL
+pnpm drizzle-kit generate
+```
+
+**应用迁移:**
+```bash
+# 执行迁移到数据库
+pnpm drizzle-kit migrate
+```
+
+**查看数据库:**
+```bash
+# 启动 Drizzle Studio（数据库 GUI 工具）
+pnpm drizzle-kit studio
+# 访问 https://local.drizzle.studio
+```
+
+**package.json 添加脚本:**
+```json
+{
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio",
+    "db:push": "drizzle-kit push"
+  }
+}
+```
+
+#### 21.5 创建数据库客户端
+
+📁 **db/index.ts:**
+```typescript
+import { drizzle } from 'drizzle-orm/postgres-js';
+import postgres from 'postgres';
+import * as schema from './schema';
+
+// ✅ 创建连接（自动使用连接池）
+const client = postgres(process.env.DATABASE_URL!, {
+  max: 10,                    // 最大连接数
+  idle_timeout: 20,           // 空闲超时（秒）
+  connect_timeout: 10,        // 连接超时（秒）
+});
+
+// ✅ 创建 Drizzle 实例
+export const db = drizzle(client, { schema });
+
+// ✅ 类型安全的查询构建器
+export { schema };
+```
+
+---
+
+### 22. 认证授权 (Auth.js v5 / NextAuth.js)
+
+为 TODO 应用添加用户认证系统，实现多用户隔离和权限控制。
+
+#### 22.1 Auth.js v5 简介
+
+**Auth.js (NextAuth.js) v5 vs v4 主要变化:**
+
+| 特性 | v5 (最新) | v4 (旧版) |
+|------|----------|-----------|
+| **App Router** | ✅ 原生支持 | 需要适配 |
+| **配置方式** | `auth.ts` 导出配置 | `pages/api/auth/[...nextauth].ts` |
+| **中间件** | ✅ 简化的中间件 API | 复杂 |
+| **类型安全** | ✅ 更好的 TS 支持 | 较弱 |
+| **Edge 运行时** | ✅ 完全支持 | 有限 |
+
+#### 22.2 安装和配置
+
+**安装依赖:**
+```bash
+# Auth.js v5 核心
+pnpm add next-auth@beta
+
+# OAuth 提供商（可选）
+pnpm add @auth/drizzle-adapter  # 数据库适配器
+
+# 密码加密
+pnpm add bcryptjs
+pnpm add -D @types/bcryptjs
+```
+
+**环境变量配置:**
+
+📁 **.env.local:**
+```bash
+# Auth.js 密钥（用于加密 JWT）
+AUTH_SECRET="your-secret-key-here"  # 生成: openssl rand -base64 32
+
+# 应用 URL
+AUTH_URL="http://localhost:3000"
+
+# ✅ Google OAuth（可选）
+GOOGLE_CLIENT_ID="your-google-client-id"
+GOOGLE_CLIENT_SECRET="your-google-client-secret"
+
+# ✅ GitHub OAuth（可选）
+GITHUB_ID="your-github-id"
+GITHUB_SECRET="your-github-secret"
+```
+
+#### 22.3 配置 Auth.js
+
+📁 **auth.ts (项目根目录):**
+```typescript
+import NextAuth from 'next-auth';
+import Google from 'next-auth/providers/google';
+import GitHub from 'next-auth/providers/github';
+import Credentials from 'next-auth/providers/credentials';
+import { DrizzleAdapter } from '@auth/drizzle-adapter';
+import { db } from '@/db';
+import { users } from '@/db/schema';
+import bcrypt from 'bcryptjs';
+import { eq } from 'drizzle-orm';
+
+export const { handlers, signIn, signOut, auth } = NextAuth({
+  adapter: DrizzleAdapter(db),  // 使用 Drizzle 适配器
+
+  // ✅ 配置认证提供商
+  providers: [
+    // Google OAuth
+    Google({
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    }),
+
+    // GitHub OAuth
+    GitHub({
+      clientId: process.env.GITHUB_ID,
+      clientSecret: process.env.GITHUB_SECRET,
+    }),
+
+    // 用户名密码登录
+    Credentials({
+      name: 'Credentials',
+      credentials: {
+        email: { label: 'Email', type: 'email' },
+        password: { label: 'Password', type: 'password' },
+      },
+      async authorize(credentials) {
+        if (!credentials?.email || !credentials?.password) {
+          return null;
+        }
+
+        // 查询用户
+        const [user] = await db
+          .select()
+          .from(users)
+          .where(eq(users.email, credentials.email as string))
+          .limit(1);
+
+        if (!user || !user.password) {
+          return null;
+        }
+
+        // 验证密码
+        const isValid = await bcrypt.compare(
+          credentials.password as string,
+          user.password
+        );
+
+        if (!isValid) {
+          return null;
+        }
+
+        return {
+          id: user.id.toString(),
+          name: user.name,
+          email: user.email,
+          image: user.image,
+        };
+      },
+    }),
+  ],
+
+  // ✅ Session 策略
+  session: {
+    strategy: 'jwt',  // JWT 或 'database'
+    maxAge: 30 * 24 * 60 * 60, // 30 天
+  },
+
+  // ✅ 回调函数
+  callbacks: {
+    async jwt({ token, user }) {
+      if (user) {
+        token.id = user.id;
+      }
+      return token;
+    },
+    async session({ session, token }) {
+      if (session.user) {
+        session.user.id = token.id as string;
+      }
+      return session;
+    },
+  },
+
+  // ✅ 自定义页面路径
+  pages: {
+    signIn: '/login',
+    error: '/login',
+  },
+});
+```
+
+#### 22.4 创建 API 路由处理器
+
+📁 **app/api/auth/[...nextauth]/route.ts:**
+```typescript
+import { handlers } from '@/auth';
+
+export const { GET, POST } = handlers;
+```
+
+#### 22.5 创建登录页面
+
+📁 **app/(auth)/login/page.tsx:**
+```typescript
+import { auth, signIn } from '@/auth';
+import { redirect } from 'next/navigation';
+import { LoginForm } from '@/app/components/LoginForm';
+
+export default async function LoginPage() {
+  // 已登录用户重定向
+  const session = await auth();
+  if (session?.user) {
+    redirect('/dashboard');
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="max-w-md w-full space-y-8 p-8 bg-white rounded-lg shadow">
+        <h1 className="text-3xl font-bold text-center">登录 TODO App</h1>
+
+        {/* OAuth 登录按钮 */}
+        <div className="space-y-3">
+          <form
+            action={async () => {
+              'use server';
+              await signIn('google', { redirectTo: '/dashboard' });
+            }}
+          >
+            <button
+              type="submit"
+              className="w-full flex items-center justify-center gap-3 px-4 py-2 border border-gray-300 rounded-md shadow-sm bg-white hover:bg-gray-50"
+            >
+              <svg className="h-5 w-5" viewBox="0 0 24 24">
+                {/* Google Icon */}
+              </svg>
+              使用 Google 登录
+            </button>
+          </form>
+
+          <form
+            action={async () => {
+              'use server';
+              await signIn('github', { redirectTo: '/dashboard' });
+            }}
+          >
+            <button
+              type="submit"
+              className="w-full flex items-center justify-center gap-3 px-4 py-2 border border-gray-300 rounded-md shadow-sm bg-white hover:bg-gray-50"
+            >
+              GitHub 登录
+            </button>
+          </form>
+        </div>
+
+        <div className="relative">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-gray-300" />
+          </div>
+          <div className="relative flex justify-center text-sm">
+            <span className="px-2 bg-white text-gray-500">或</span>
+          </div>
+        </div>
+
+        {/* 用户名密码登录表单 */}
+        <LoginForm />
+      </div>
+    </div>
+  );
+}
+```
+
+📁 **app/components/LoginForm.tsx:**
+```typescript
+'use client';
+
+import { useActionState } from 'react';
+import { loginAction } from '@/app/actions/auth';
+
+export function LoginForm() {
+  const [state, formAction, isPending] = useActionState(loginAction, {
+    success: false,
+    message: '',
+  });
+
+  return (
+    <form action={formAction} className="space-y-4">
+      <div>
+        <label htmlFor="email" className="block text-sm font-medium">
+          邮箱
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="password" className="block text-sm font-medium">
+          密码
+        </label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          required
+          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md"
+        />
+      </div>
+
+      {state.message && (
+        <p className={state.success ? 'text-green-600' : 'text-red-600'}>
+          {state.message}
+        </p>
+      )}
+
+      <button
+        type="submit"
+        disabled={isPending}
+        className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 disabled:opacity-50"
+      >
+        {isPending ? '登录中...' : '登录'}
+      </button>
+    </form>
+  );
+}
+```
+
+#### 22.6 认证 Server Action
+
+📁 **app/actions/auth.ts:**
+```typescript
+'use server';
+
+import { signIn, signOut } from '@/auth';
+import { AuthError } from 'next-auth';
+import type { ActionResult } from '@/types/todo';
+
+export async function loginAction(
+  prevState: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  const email = formData.get('email') as string;
+  const password = formData.get('password') as string;
+
+  try {
+    await signIn('credentials', {
+      email,
+      password,
+      redirect: true,
+      redirectTo: '/dashboard',
+    });
+
+    return { success: true, message: '登录成功' };
+  } catch (error) {
+    if (error instanceof AuthError) {
+      return { success: false, message: '邮箱或密码错误' };
+    }
+    throw error;
+  }
+}
+
+export async function logoutAction() {
+  await signOut({ redirectTo: '/login' });
+}
+```
+
+---
+
+#### 22.7 保护路由和页面
+
+**使用中间件保护路由:**
+
+📁 **middleware.ts (项目根目录):**
+```typescript
+import { auth } from '@/auth';
+import { NextResponse } from 'next/server';
+
+export default auth((req) => {
+  const { pathname } = req.nextUrl;
+
+  // ✅ 公开路径（无需登录）
+  const publicPaths = ['/login', '/register', '/api/auth'];
+  const isPublicPath = publicPaths.some((path) => pathname.startsWith(path));
+
+  if (isPublicPath) {
+    return NextResponse.next();
+  }
+
+  // ✅ 未登录用户重定向到登录页
+  if (!req.auth) {
+    const loginUrl = new URL('/login', req.url);
+    loginUrl.searchParams.set('callbackUrl', pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  return NextResponse.next();
+});
+
+// 配置匹配路径
+export const config = {
+  matcher: ['/((?!_next|favicon.ico|public).*)'],
+};
+```
+
+**在 Server Component 中获取用户:**
+
+📁 **app/(dashboard)/dashboard/page.tsx:**
+```typescript
+import { auth } from '@/auth';
+import { redirect } from 'next/navigation';
+
+export default async function DashboardPage() {
+  const session = await auth();
+
+  // 防御性检查（中间件已保护，但仍建议添加）
+  if (!session?.user) {
+    redirect('/login');
+  }
+
+  return (
+    <div>
+      <h1>欢迎, {session.user.name}!</h1>
+      <p>{session.user.email}</p>
+    </div>
+  );
+}
+```
+
+**在 Server Action 中获取用户:**
+
+📁 **app/actions/todo.ts:**
+```typescript
+'use server';
+
+import { auth } from '@/auth';
+import { db } from '@/db';
+import { todos } from '@/db/schema';
+import { revalidatePath } from 'next/cache';
+import type { ActionResult } from '@/types/todo';
+
+export async function addTodo(
+  prevState: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  // ✅ 获取当前用户
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { success: false, message: '未登录' };
+  }
+
+  const title = formData.get('title')?.toString().trim();
+  if (!title) {
+    return {
+      success: false,
+      message: '标题不能为空',
+      errors: { title: ['请输入标题'] },
+    };
+  }
+
+  try {
+    // ✅ 创建待办事项（关联用户）
+    await db.insert(todos).values({
+      title,
+      userId: parseInt(session.user.id),
+      completed: false,
+      priority: 'medium',
+      category: 'other',
+    });
+
+    revalidatePath('/todos');
+    return { success: true, message: '添加成功' };
+  } catch (error) {
+    return { success: false, message: '添加失败' };
+  }
+}
+```
+
+#### 22.8 在 Client Component 中使用 Session
+
+**创建 Session Provider:**
+
+📁 **app/components/SessionProvider.tsx:**
+```typescript
+'use client';
+
+import { SessionProvider as NextAuthSessionProvider } from 'next-auth/react';
+
+export function SessionProvider({ children }: { children: React.ReactNode }) {
+  return <NextAuthSessionProvider>{children}</NextAuthSessionProvider>;
+}
+```
+
+**在根布局中引入:**
+
+📁 **app/layout.tsx:**
+```typescript
+import { SessionProvider } from './components/SessionProvider';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="zh-CN">
+      <body>
+        <SessionProvider>
+          {children}
+        </SessionProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+**在 Client Component 中使用:**
+
+📁 **app/components/UserMenu.tsx:**
+```typescript
+'use client';
+
+import { useSession, signOut } from 'next-auth/react';
+
+export function UserMenu() {
+  const { data: session, status } = useSession();
+
+  if (status === 'loading') {
+    return <div>加载中...</div>;
+  }
+
+  if (!session?.user) {
+    return null;
+  }
+
+  return (
+    <div className="flex items-center gap-3">
+      <img
+        src={session.user.image || '/default-avatar.png'}
+        alt={session.user.name || ''}
+        className="h-8 w-8 rounded-full"
+      />
+      <span>{session.user.name}</span>
+      <button
+        onClick={() => signOut({ callbackUrl: '/login' })}
+        className="text-sm text-red-600 hover:underline"
+      >
+        退出
+      </button>
+    </div>
+  );
+}
+```
+
+---
+
+#### 22.9 完整的 CRUD 示例（含认证）
+
+**获取当前用户的待办事项:**
+
+📁 **app/(dashboard)/todos/page.tsx:**
+```typescript
+import { auth } from '@/auth';
+import { redirect } from 'next/navigation';
+import { db } from '@/db';
+import { todos } from '@/db/schema';
+import { eq, desc } from 'drizzle-orm';
+import { TodoList } from '@/app/components/TodoList';
+
+export default async function TodosPage() {
+  const session = await auth();
+  if (!session?.user?.id) {
+    redirect('/login');
+  }
+
+  // ✅ 仅查询当前用户的待办事项
+  const userTodos = await db
+    .select()
+    .from(todos)
+    .where(eq(todos.userId, parseInt(session.user.id)))
+    .orderBy(desc(todos.createdAt));
+
+  return (
+    <div>
+      <h1>我的待办事项 ({userTodos.length})</h1>
+      <TodoList initialTodos={userTodos} />
+    </div>
+  );
+}
+```
+
+**更新待办（带权限检查）:**
+
+📁 **app/actions/todo.ts:**
+```typescript
+'use server';
+
+import { auth } from '@/auth';
+import { db } from '@/db';
+import { todos } from '@/db/schema';
+import { eq, and } from 'drizzle-orm';
+import { revalidatePath } from 'next/cache';
+
+export async function toggleTodo(id: number): Promise<ActionResult> {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { success: false, message: '未登录' };
+  }
+
+  try {
+    // ✅ 查询待办（验证所有权）
+    const [todo] = await db
+      .select()
+      .from(todos)
+      .where(
+        and(
+          eq(todos.id, id),
+          eq(todos.userId, parseInt(session.user.id))
+        )
+      )
+      .limit(1);
+
+    if (!todo) {
+      return { success: false, message: '待办事项不存在或无权限' };
+    }
+
+    // ✅ 更新状态
+    await db
+      .update(todos)
+      .set({ completed: !todo.completed })
+      .where(eq(todos.id, id));
+
+    revalidatePath('/todos');
+    return { success: true, message: '更新成功' };
+  } catch (error) {
+    return { success: false, message: '更新失败' };
+  }
+}
+```
+
+#### 22.10 注册新用户
+
+📁 **app/actions/auth.ts:**
+```typescript
+'use server';
+
+import { db } from '@/db';
+import { users } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+import bcrypt from 'bcryptjs';
+import { signIn } from '@/auth';
+import type { ActionResult } from '@/types/todo';
+
+export async function registerAction(
+  prevState: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  const name = formData.get('name') as string;
+  const email = formData.get('email') as string;
+  const password = formData.get('password') as string;
+
+  // ✅ 验证
+  if (!name || !email || !password) {
+    return { success: false, message: '请填写所有字段' };
+  }
+
+  if (password.length < 6) {
+    return { success: false, message: '密码至少 6 位' };
+  }
+
+  try {
+    // ✅ 检查邮箱是否已存在
+    const [existingUser] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+
+    if (existingUser) {
+      return { success: false, message: '邮箱已被注册' };
+    }
+
+    // ✅ 加密密码
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // ✅ 创建用户
+    await db.insert(users).values({
+      name,
+      email,
+      password: hashedPassword,
+    });
+
+    // ✅ 自动登录
+    await signIn('credentials', {
+      email,
+      password,
+      redirect: true,
+      redirectTo: '/dashboard',
+    });
+
+    return { success: true, message: '注册成功' };
+  } catch (error) {
+    console.error('注册失败:', error);
+    return { success: false, message: '注册失败，请稍后重试' };
+  }
+}
+```
+
+#### 22.11 快速上手清单
+
+**✅ 完整步骤:**
+
+1. **安装依赖:**
+```bash
+pnpm add next-auth@beta @auth/drizzle-adapter bcryptjs
+pnpm add -D @types/bcryptjs
+```
+
+2. **配置环境变量** (.env.local)
+3. **创建 auth.ts** (项目根目录)
+4. **创建 API 路由** (`/api/auth/[...nextauth]/route.ts`)
+5. **创建登录/注册页面**
+6. **配置中间件保护路由**
+7. **在页面和 Server Actions 中使用 `auth()`**
+
+**✅ 常见应用场景:**
+
+| 场景 | 实现方式 | 示例 |
+|------|---------|------|
+| 保护整个应用 | middleware.ts | 所有路由需登录 |
+| 获取当前用户 | Server Component | `const session = await auth()` |
+| 验证权限 | Server Action | 检查 userId 是否匹配 |
+| 客户端显示用户 | useSession | 显示头像、用户名 |
+| OAuth 登录 | signIn('google') | 一键登录 |
 
 ---
 
 ## 总结
-
-本项目涵盖了 Next.js 15 和 React 19 的核心特性,通过实际的 TODO 应用展示了现代 Web 开发的最佳实践。
 
 **核心收获:**
 - 🎯 掌握 App Router 的文件系统路由
@@ -2021,12 +2932,24 @@ if (ENV.isDevelopment) {
 - 🎨 实践 React 19 的新 Hooks (useActionState、useOptimistic)
 - 🛠️ 集成常用工具库提升开发效率
 - 📝 使用 TypeScript 和 Zod 确保类型安全
+- 💾 **Drizzle ORM + PostgreSQL 数据库集成**
+- 🔐 **Auth.js v5 完整认证授权系统**
+
+**技术栈完整清单:**
+- **前端**: Next.js 15 + React 19 + TypeScript + Tailwind CSS
+- **数据库**: PostgreSQL + Drizzle ORM
+- **认证**: Auth.js v5 (支持 OAuth + Credentials)
+- **表单验证**: Zod
+- **UI 组件**: Lucide React + Sonner
+- **部署**: Vercel (推荐)
 
 **下一步学习建议:**
-1. 实践数据库集成 (Prisma + PostgreSQL/MySQL)
-2. 学习认证授权 (NextAuth.js / Auth.js)
-3. 探索实时功能 (WebSocket / Server-Sent Events)
-4. 深入性能优化和监控 (Vercel Analytics)
+1. ✅ 已掌握：数据库集成 (Drizzle + PostgreSQL)
+2. ✅ 已掌握：认证授权 (Auth.js v5)
+3. 🚀 探索实时功能 (WebSocket / Server-Sent Events)
+4. 📊 深入性能优化和监控 (Vercel Analytics)
+5. 🎨 集成 UI 组件库 (shadcn/ui)
+6. 📱 实现 PWA（渐进式 Web 应用）
 
 Happy Coding! 🚀
 
@@ -2034,11 +2957,38 @@ Happy Coding! 🚀
 
 ## 参考资源
 
-- [Next.js 官方文档](https://nextjs.org/docs)
-- [React 19 文档](https://react.dev)
-- [Tailwind CSS 文档](https://tailwindcss.com/docs)
-- [Zod 文档](https://zod.dev)
-- [TypeScript 文档](https://www.typescriptlang.org/docs)
+### 核心框架文档
+- [Next.js 官方文档](https://nextjs.org/docs) - App Router、Server Actions、RSC
+- [React 19 文档](https://react.dev) - useActionState、useOptimistic
+- [TypeScript 文档](https://www.typescriptlang.org/docs) - 类型系统
+
+### 样式和 UI
+- [Tailwind CSS 文档](https://tailwindcss.com/docs) - 实用优先的 CSS 框架
+- [Lucide Icons](https://lucide.dev) - 图标库
+- [Sonner](https://sonner.emilkowal.ski) - Toast 通知组件
+
+### 数据库和 ORM
+- [Drizzle ORM 文档](https://orm.drizzle.team/docs/overview) - TypeScript ORM
+- [PostgreSQL 文档](https://www.postgresql.org/docs/) - 关系型数据库
+- [Vercel Postgres](https://vercel.com/docs/storage/vercel-postgres) - 托管 PostgreSQL
+
+### 认证授权
+- [Auth.js 文档](https://authjs.dev) - Next.js 认证解决方案
+- [Auth.js v5 迁移指南](https://authjs.dev/getting-started/migrating-to-v5) - v4 → v5 升级
+- [Drizzle Adapter](https://authjs.dev/getting-started/adapters/drizzle) - Auth.js + Drizzle 集成
+
+### 表单和验证
+- [Zod 文档](https://zod.dev) - TypeScript 优先的验证库
+- [React Hook Form](https://react-hook-form.com) - 表单状态管理（可选）
+
+### 部署和托管
+- [Vercel 文档](https://vercel.com/docs) - Next.js 首选部署平台
+- [Vercel Edge Runtime](https://vercel.com/docs/functions/edge-functions) - 边缘函数
+
+### 学习资源
+- [Next.js Learn](https://nextjs.org/learn) - 官方交互式教程
+- [React Conf](https://conf.react.dev) - React 官方大会
+- [Vercel Templates](https://vercel.com/templates) - 开箱即用的项目模板
 
 ---
 
